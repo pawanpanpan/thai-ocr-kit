@@ -1,0 +1,35 @@
+Third-party components in this package
+=======================================
+
+OCR model and runtime (model\)
+  iapp/OpenThai2.2-OCR-Text-20261127 by iApp Technology - Apache License 2.0
+  https://huggingface.co/iapp/OpenThai2.2-OCR-Text-20261127  (see model\NOTICE)
+  Built on PaddlePaddle PP-OCRv6-tiny - Apache License 2.0
+
+Phone-photo flattening (model\dewarp\)
+  dewarp_mask.onnx - iApp export of the MonkeyOCRv2 page mask - Apache License 2.0
+  inference.onnx   - PaddlePaddle/UVDoc_onnx - Apache License 2.0
+
+Handwriting model add-on (addons\handwriting\; the model files are downloaded on first use)
+  Typhoon OCR V2 0.8B GGUF (typhoon-ai/typhoon-ocr2-0.8b-GGUF) by Typhoon (SCB 10X) - Apache License 2.0
+  Use is subject to the OpenTyphoon Terms and Conditions (https://opentyphoon.ai/tac)
+  and Privacy Notice (https://opentyphoon.ai/privacy).
+  llama.cpp llama-server, Windows CPU build b12887 (ggml-org/llama.cpp) - MIT License
+  LLVM OpenMP runtime (libomp.dll, shipped with llama.cpp) - Apache-2.0 with LLVM exception
+
+Python runtime (python\)
+  CPython 3.12 embeddable package - Python Software Foundation License
+  Tcl/Tk (for the folder dialog) - Tcl/Tk License (BSD-style)
+
+Python packages (python\Lib\site-packages\, each keeps its own license file)
+  OpenVINO            - Apache License 2.0
+  ONNX Runtime        - MIT License
+  OpenCV (headless)   - Apache License 2.0
+  NumPy               - BSD 3-Clause
+  pyclipper           - MIT License
+  Pillow              - MIT-CMU License
+  pypdfium2 / PDFium  - Apache-2.0 or BSD-3-Clause / BSD-3-Clause
+  openpyxl            - MIT License
+  protobuf (dependency of ONNX Runtime) - BSD 3-Clause
+
+The full license texts are in each package's *.dist-info folder.

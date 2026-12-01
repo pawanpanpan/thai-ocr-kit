@@ -1,0 +1,16 @@
+# Build outputs (recreate with: py -3.12 build.py [--email] [--full])
+dist/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local data created by the app
+templates/
+addons/
+
+# Personal drafts
+docs/IT_request_email.txt
+
+# Old extracted package copy (build output)
+/ThaiOCR/

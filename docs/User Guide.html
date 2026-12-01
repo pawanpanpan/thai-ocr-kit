@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thai OCR – คู่มือการใช้งาน / User guide</title>
+<style>
+  :root { --brand:#1f5f8b; --soft:#e7f0f7; --warn:#fff6dc; --ink:#1d2733; --muted:#5d6b7a; --line:#dfe5ec; }
+  body { margin:0; background:#f4f6f9; color:var(--ink); font-family:"Leelawadee UI","Segoe UI",Tahoma,sans-serif; font-size:17px; line-height:1.7; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 18px 60px; }
+  header { background:var(--brand); color:#fff; padding:26px 18px; }
+  header .wrap { padding:0 18px; }
+  h1 { margin:0; font-size:28px; } header p { margin:4px 0 0; opacity:.85; }
+  .lang { float:right; background:#fff; color:var(--brand); border:0; border-radius:8px; padding:6px 14px; font:inherit; cursor:pointer; }
+  section { background:#fff; border-radius:14px; padding:22px 26px; margin:18px 0; box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.04); }
+  h2 { margin:0 0 10px; font-size:21px; color:var(--brand); }
+  h3 { margin:18px 0 6px; font-size:18px; }
+  ol, ul { padding-left:24px; } li { margin:5px 0; }
+  .file { background:var(--soft); color:var(--brand); border-radius:6px; padding:1px 7px; font-weight:600; white-space:nowrap; }
+  .note { background:var(--soft); border-radius:10px; padding:12px 16px; margin:12px 0; }
+  .warn { background:var(--warn); border-radius:10px; padding:12px 16px; margin:12px 0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; font-size:16px; }
+  td, th { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f7fafc; }
+  [data-l="en"] { display:none; }
+  body.en [data-l="th"] { display:none; } body.en [data-l="en"] { display:revert; }
+  @media print { .lang { display:none; } body { background:#fff; } section { box-shadow:none; border:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <button class="lang" onclick="document.body.classList.toggle('en')"><span data-l="th">English</span><span data-l="en">ภาษาไทย</span></button>
+  <h1>Thai OCR</h1>
+  <p data-l="th">คู่มือการใช้งาน · อ่านข้อความจากเอกสารภาษาไทย ทำงานในเครื่องเท่านั้น</p>
+  <p data-l="en">User guide · Read text from Thai documents, entirely on your computer</p>
+</div></header>
+
+<div class="wrap">
+
+<!-- ====================================================== THAI -->
+<div data-l="th">
+<section>
+  <h2>1. ติดตั้ง (ครั้งแรกครั้งเดียว)</h2>
+  <ol>
+    <li>คลิกขวาที่ไฟล์ <span class="file">ThaiOCR-x.x.x.zip</span> → <b>Extract All… (แตกไฟล์ทั้งหมด)</b></li>
+    <li>เลือกที่เก็บ เช่น <span class="file">C:\ThaiOCR</span> หรือ Desktop แล้วกด Extract</li>
+    <li>เปิดโฟลเดอร์ <span class="file">ThaiOCR</span> ที่ได้ — เสร็จแล้ว ไม่ต้องติดตั้งอะไรเพิ่ม และไม่ต้องใช้อินเทอร์เน็ต</li>
+  </ol>
+  <div class="warn">⚠ <b>ห้ามดับเบิลคลิกเปิดจากในไฟล์ zip โดยตรง</b> ต้องแตกไฟล์ก่อนเสมอ<br>
+  ถ้า Windows ขึ้นกล่อง “Windows protected your PC” ให้กด <b>More info → Run anyway</b>
+  (หรือก่อนแตกไฟล์ คลิกขวาที่ zip → Properties → ติ๊ก <b>Unblock</b> → OK)</div>
+</section>
+
+<section>
+  <h2>2. เปิดโปรแกรม</h2>
+  <p>ดับเบิลคลิก <span class="file">Start OCR.bat</span> → จะมี <b>หน้าต่างสีดำ</b> ขึ้นมา และหน้าเว็บของโปรแกรมจะเปิดในเบราว์เซอร์เอง</p>
+  <div class="note">💡 หน้าต่างสีดำคือตัวโปรแกรม <b>ห้ามปิดระหว่างใช้งาน</b> · ปิดหน้าเว็บได้ งานยังทำต่อ · ถ้าหน้าเว็บไม่เปิดเอง ให้พิมพ์ <b>http://127.0.0.1:8765</b> ในเบราว์เซอร์</div>
+  <p>หน้าแรกมีให้เลือก 2 แบบ:</p>
+  <ul>
+    <li><b>ลองกับไฟล์เดียว</b> — ลากไฟล์มาวาง เห็นผลทันที คัดลอกหรือดาวน์โหลดเป็น .txt ได้ กรอบสีเหลืองบนภาพคือบรรทัดที่ควรตรวจทาน</li>
+    <li><b>แปลงเอกสารจำนวนมาก</b> — สำหรับงานหลักร้อยถึงหลายหมื่นหน้า (ดูข้อ 3)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. แปลงเอกสารจำนวนมาก (3 ขั้นตอน)</h2>
+  <h3>ขั้นที่ 1 · เลือกเอกสาร</h3>
+  <p>กด <b>เลือกโฟลเดอร์…</b> แล้วเลือกโฟลเดอร์ที่เก็บเอกสาร โปรแกรมจะนับให้ว่ามีกี่ไฟล์ กี่หน้า (ติ๊ก “รวมโฟลเดอร์ย่อย” ไว้ ถ้าเอกสารแยกอยู่หลายโฟลเดอร์)</p>
+  <h3>ขั้นที่ 2 · วิธีอ่าน</h3>
+  <table>
+    <tr><th style="width:30%">ตัวเลือก</th><th>ใช้เมื่อ</th></tr>
+    <tr><td><b>ทั้งหน้า</b></td><td>ต้องการข้อความทั้งหมด เช่น หนังสือราชการ รายงาน สัญญา</td></tr>
+    <tr><td><b>เฉพาะบางช่อง</b></td><td>เอกสารเป็นแบบฟอร์มหน้าตาเหมือนกัน และต้องการแค่บางค่า เช่น เลขที่ วันที่ ยอดเงิน → ได้ Excel หนึ่งแถวต่อหน้า</td></tr>
+    <tr><td><b>ทุกหน้า / หน้าแรก / หน้าสุดท้าย / กำหนดเอง</b></td><td>เลือกเฉพาะหน้าที่ต้องการ เช่น ถ้าข้อมูลสำคัญอยู่หน้าแรกเสมอ เลือก “เฉพาะหน้าแรก” จะเร็วขึ้นมาก · กำหนดเองพิมพ์แบบ <b>1-3, 5</b></td></tr>
+    <tr><td><b>สแกน/PDF</b> หรือ <b>ภาพถ่ายมือถือ</b></td><td>ถ้าเป็นรูปถ่ายกระดาษที่โค้งงอ เลือก “ภาพถ่ายจากมือถือ” โปรแกรมจะปรับให้เรียบก่อน (ช้ากว่า)</td></tr>
+  </table>
+  <p><b>เลือกโมเดล:</b></p>
+  <div class="note">⬇ <b>โมเดลลายมือต้องดาวน์โหลดครั้งแรกครั้งเดียว</b> (ประมาณ 1 GB): เมื่อเลือก “อัตโนมัติ” หรือ “ลายมือ” จะมีปุ่ม <b>ดาวน์โหลดโมเดลลายมือ</b> พร้อมแถบความคืบหน้า
+  ดาวน์โหลดค้างไว้แล้วกดต่อได้ ไม่ต้องเริ่มใหม่ · หลังดาวน์โหลดแล้วใช้งานได้โดยไม่ต้องต่ออินเทอร์เน็ต<br>
+  ถ้าดาวน์โหลดไม่ได้ (บริษัทบล็อกเว็บไซต์) ให้ฝ่าย IT ทำอย่างใดอย่างหนึ่ง: (1) คัดลอก 2 ไฟล์โมเดลไปไว้ในโฟลเดอร์ <span class="file">addons\handwriting\model</span> หรือ
+  (2) วางไฟล์ไว้ที่โฟลเดอร์กลาง/เว็บภายใน แล้วใส่ที่อยู่ไว้ในไฟล์ <span class="file">addons\handwriting\model_source.txt</span> ทุกเครื่องจะดาวน์โหลดจากที่นั่นแทน</div>
+  <table>
+    <tr><th style="width:30%">โมเดล</th><th>ใช้เมื่อ</th></tr>
+    <tr><td><b>ตัวพิมพ์ (เร็ว)</b></td><td>เอกสารพิมพ์ทั่วไป · เร็วที่สุด 100–250 หน้า/นาที</td></tr>
+    <tr><td><b>อัตโนมัติ</b> (แนะนำถ้ามีลายมือปน)</td><td>อ่านด้วยตัวพิมพ์ก่อน หน้าหรือช่องที่ความมั่นใจต่ำกว่าเกณฑ์ (ตั้งในขั้นที่ 3) จะอ่านซ้ำด้วยโมเดลลายมือ · เหมาะกับงานใหญ่ที่มีลายมือปนบางหน้า</td></tr>
+    <tr><td><b>ลายมือ / ภาพถ่าย</b></td><td>ทุกหน้าเป็นลายมือหรือรูปถ่ายใบเสร็จ · <b>ช้ามาก</b> (ประมาณ 15–40 วินาทีต่อหน้า ขึ้นกับเครื่อง) เหมาะกับงานไม่กี่ร้อยหน้า</td></tr>
+  </table>
+  <div class="note">💡 ใน Excel มีคอลัมน์ “โมเดลที่อ่าน” บอกว่าแต่ละหน้าอ่านด้วยโมเดลไหน · ความมั่นใจของโมเดลลายมือคำนวณต่างจากโมเดลตัวพิมพ์ (มักสูงกว่า แม้อ่านผิด) จึงควรสุ่มตรวจหน้าลายมือเสมอ ·
+  หน้าจอ “ลองกับไฟล์เดียว” เลือกโมเดลได้ที่มุมบน เพื่อเทียบผลทั้งสองแบบ</div>
+  <p><b>วิธีตีกรอบ (โหมดเฉพาะบางช่อง):</b></p>
+  <ol>
+    <li>ลากเมาส์บนภาพตัวอย่างเพื่อตีกรอบรอบค่าที่ต้องการ แล้วพิมพ์ชื่อช่อง (ชื่อนี้จะเป็นหัวคอลัมน์ใน Excel)</li>
+    <li>ตีกรอบ <b>ให้ใหญ่กว่าข้อความเล็กน้อย</b> เพราะเอกสารแต่ละใบอาจเลื่อนไม่เท่ากัน · ลากกรอบเพื่อย้าย ลากมุมขวาล่างเพื่อปรับขนาด</li>
+    <li>กด <b>ทดสอบอ่านช่องเหล่านี้</b> เพื่อดูผล ลองเปลี่ยนไฟล์ตัวอย่างดูหลายๆ ใบ</li>
+    <li>กด <b>บันทึกเป็นแม่แบบ</b> เพื่อใช้ครั้งหน้า · แม่แบบอยู่ในโฟลเดอร์ <span class="file">templates</span> คัดลอกไปให้เพื่อนร่วมงานได้</li>
+  </ol>
+  <p><b>ต้องการหลายช่อง:</b> ลากตีกรอบซ้ำได้เรื่อยๆ ทุกครั้งที่ลากจะได้ช่องใหม่ (กด ✕ เพื่อลบช่อง)</p>
+  <p><b>🔎 ช่องแบบค้นหาจากคำ</b> — ใช้เมื่อตำแหน่งของข้อมูลในแต่ละใบไม่ตรงกัน (เช่น เอกสารจากหลายบริษัท หรือภาพถ่าย):</p>
+  <ol>
+    <li>กด <b>🔎 เพิ่มช่องแบบค้นหาจากคำ</b> ตั้งชื่อช่อง แล้วพิมพ์ <b>คำที่อยู่หน้าค่าที่ต้องการ</b> เช่น <b>เลขที่เอกสาร</b> หรือ <b>ยอดรวมทั้งสิ้น</b></li>
+    <li>ถ้าเอกสารแต่ละแบบเขียนไม่เหมือนกัน ใส่ได้หลายคำ คั่นด้วยจุลภาค เช่น <b>เลขที่เอกสาร, เลขที่ใบแจ้งหนี้, Invoice No.</b></li>
+    <li>โปรแกรมจะหาคำนั้นในหน้า แล้วเอาข้อความที่อยู่ <b>ต่อท้ายคำ</b> (หรือบรรทัดถัดไป ถ้าต่อท้ายว่าง) · ติ๊ก <b>เอาแค่คำแรก</b> สำหรับเลขที่/รหัส ที่ไม่ต้องการข้อความอื่นต่อท้าย</li>
+    <li>กดทดสอบ จะเห็นกรอบเส้นประบนภาพตรงที่โปรแกรมเจอค่า</li>
+  </ol>
+  <div class="note">💡 ใช้คำที่เฉพาะเจาะจง เช่น “วันที่:” หรือ “วันที่ออกเอกสาร” ดีกว่า “วันที่” เฉยๆ เพราะคำสั้นอาจไปเจอในเนื้อความก่อน ·
+  โปรแกรมนี้ <b>อ่านตัวอักษรได้แต่ไม่เข้าใจความหมาย</b> จึงสั่งเป็นประโยค เช่น “เอาข้อมูลเกี่ยวกับการชำระเงิน” ไม่ได้ ต้องบอกเป็นคำที่ปรากฏบนเอกสาร</div>
+  <h3>ขั้นที่ 3 · ผลลัพธ์และเริ่ม</h3>
+  <p>เลือกชนิดผลลัพธ์ (แนะนำ Excel + .txt) ที่เก็บผล และความเร็ว แล้วกด <b>▶ เริ่มอ่านเอกสาร</b> หน้าจอจะแสดงความคืบหน้าและเวลาที่เหลือ</p>
+  <h3>การติดธงหน้าที่ควรตรวจ (ขั้นที่ 3)</h3>
+  <p>ทุกบรรทัดที่อ่าน โปรแกรมจะให้คะแนน “ความมั่นใจ” 0–100% · หน้าหรือช่องที่ต่ำกว่า <b>เกณฑ์</b> ที่ตั้งไว้ (ค่าเริ่มต้น 85%) จะถูกติดธง ⚠</p>
+  <table>
+    <tr><th style="width:32%">ตั้งค่า</th><th>ความหมาย</th></tr>
+    <tr><td><b>เกณฑ์ความมั่นใจ</b></td><td>ยิ่งตั้งสูง ยิ่งติดธงมาก (ตรวจละเอียดขึ้น) · เอกสารการเงินที่ตัวเลขสำคัญ แนะนำ 90–95%</td></tr>
+    <tr><td><b>ค่าเฉลี่ยทั้งหน้า / ทุกบรรทัด</b></td><td>“ทุกบรรทัด” จะติดธงถ้ามีแม้แต่บรรทัดเดียวต่ำกว่าเกณฑ์ (เข้มงวดกว่า)</td></tr>
+    <tr><td><b>เติมคำต่อท้ายชื่อไฟล์</b></td><td>เอกสารที่ต้องตรวจจะได้ชื่อไฟล์ เช่น <span class="file">invoice_01_ควรตรวจ.txt</span> เปลี่ยนคำได้ตามต้องการ</td></tr>
+    <tr><td><b>ใส่ ⚠ ที่หัวหน้า</b></td><td>ในไฟล์ .txt หน้าที่ต้องตรวจจะมีบรรทัดบอก เช่น “⚠ ควรตรวจ: 3 บรรทัดต่ำกว่าเกณฑ์ 85%”</td></tr>
+    <tr><td><b>คัดลอกไฟล์ต้นฉบับ</b></td><td>ไฟล์ต้นฉบับที่ต้องตรวจจะถูกคัดลอกไปไว้ในโฟลเดอร์ <span class="file">ควรตรวจ (to check)</span> คนตรวจเปิดเทียบได้ทันที</td></tr>
+  </table>
+  <p>โหมด “เฉพาะบางช่อง” ตรวจทีละช่อง และไฮไลต์ <b>เฉพาะช่องที่ต่ำกว่าเกณฑ์</b> เป็นสีส้มใน Excel พร้อมคอลัมน์ “ช่องที่ควรตรวจ”</p>
+  <div class="note">💡 <b>เปลี่ยนเกณฑ์ภายหลังได้โดยไม่ต้องอ่านใหม่:</b> ตั้งเกณฑ์ใหม่แล้วเริ่มงานเดิม (โฟลเดอร์เดิม ตั้งค่าการอ่านเดิม) โปรแกรมจะสร้าง Excel ชื่อไฟล์ และโฟลเดอร์ควรตรวจใหม่ภายในไม่กี่วินาที</div>
+</section>
+
+<section>
+  <h2>4. วิธีลัด: ลากโฟลเดอร์มาวาง</h2>
+  <p>ลากโฟลเดอร์เอกสารไปวางบนไฟล์ <span class="file">OCR a folder (drag here).bat</span> → โปรแกรมจะอ่านทุกหน้าด้วยค่ามาตรฐาน (ทั้งหน้า ทุกหน้า ได้ Excel + .txt) และเปิดโฟลเดอร์ผลลัพธ์ให้เมื่อเสร็จ · กด <b>Ctrl+C</b> เพื่อหยุด</p>
+</section>
+
+<section>
+  <h2>5. ผลลัพธ์อยู่ที่ไหน</h2>
+  <p>โปรแกรมสร้างโฟลเดอร์ใหม่ชื่อ <span class="file">ชื่อโฟลเดอร์เดิม_OCR</span> ไว้ข้างๆ โฟลเดอร์เอกสาร ข้างในมี:</p>
+  <table>
+    <tr><td><span class="file">results.xlsx</span></td><td>
+      แผ่นงาน <b>สรุป</b> (รายการทุกไฟล์ คลิกชื่อไฟล์ข้อความเพื่อเปิดได้) ·
+      <b>ข้อความ</b> หรือ <b>ข้อมูล</b> (หนึ่งแถวต่อหน้า) ·
+      <b>ควรตรวจ</b> (หน้าที่ความมั่นใจต่ำ หรือไม่พบข้อความ — แถวสีเหลือง) ·
+      <b>เปิดไม่ได้</b> (ไฟล์เสียหรือมีรหัสผ่าน)</td></tr>
+    <tr><td><span class="file">text\</span></td><td>ไฟล์ .txt หนึ่งไฟล์ต่อเอกสาร โครงสร้างโฟลเดอร์เหมือนต้นฉบับ</td></tr>
+    <tr><td><span class="file">_progress\</span></td><td>บันทึกความคืบหน้า (ใช้ทำต่อเมื่อถูกขัดจังหวะ) ลบได้เมื่องานเสร็จ</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. เคล็ดลับงานใหญ่ (เช่น 10,000 หน้า)</h2>
+  <ul>
+    <li><b>เวลาโดยประมาณ:</b> คอมสำนักงานทั่วไปอ่านได้ราว 100–250 หน้าต่อนาที → 10,000 หน้า ใช้ประมาณ <b>1–2 ชั่วโมง</b> (โปรแกรมบอกเวลาที่เหลือระหว่างทำ)</li>
+    <li>ถ้าเป็นโน้ตบุ๊ก <b>เสียบสายชาร์จไว้</b> · ระหว่างทำงานคอมจะไม่เข้าโหมดพักเอง (จอดับได้ ไม่เป็นไร)</li>
+    <li><b>หยุดได้ทุกเมื่อ</b> ผลที่อ่านแล้วไม่หาย เปิดงานเดิมด้วยการตั้งค่าเดิมอีกครั้ง โปรแกรมจะข้ามหน้าที่อ่านแล้วและทำต่อ (แม้ไฟดับหรือปิดเครื่อง)</li>
+    <li>เริ่มงานก่อนพักเที่ยงหรือก่อนกลับบ้านได้ · ถ้าต้องใช้เครื่องทำงานอื่นไปด้วย เลือกความเร็ว “ครึ่งเครื่อง”</li>
+    <li>ถ้าต้องการแค่หน้าแรกของทุกไฟล์ เลือก “เฉพาะหน้าแรก” จะเร็วขึ้นหลายเท่า</li>
+    <li>เมื่อเสร็จ เปิดแผ่นงาน <b>ควรตรวจ</b> ใน Excel แล้วตรวจเฉพาะหน้าเหล่านั้น ไม่ต้องตรวจทุกหน้า</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. ปัญหาที่พบบ่อย</h2>
+  <table>
+    <tr><th style="width:38%">อาการ</th><th>วิธีแก้</th></tr>
+    <tr><td>ดับเบิลคลิกแล้วไม่มีอะไรเกิดขึ้น / ขึ้นกล่องเตือนสีฟ้า</td><td>ตรวจว่าแตกไฟล์ zip แล้ว · กล่องเตือน: More info → Run anyway</td></tr>
+    <tr><td>หน้าเว็บไม่เปิด</td><td>เปิดเบราว์เซอร์แล้วพิมพ์ http://127.0.0.1:8765 (ถ้าไม่ได้ ลอง 8766)</td></tr>
+    <tr><td>บางไฟล์ “เปิดไม่ได้”</td><td>PDF มีรหัสผ่าน หรือไฟล์เสีย — เปิดด้วยโปรแกรมอื่นแล้วบันทึกใหม่โดยไม่มีรหัสผ่าน</td></tr>
+    <tr><td>อ่านลายมือไม่ได้ / อ่านผิดเยอะ</td><td>โปรแกรมออกแบบสำหรับ <b>ตัวพิมพ์</b> ไม่รองรับลายมือ · ภาพถ่ายให้ถ่ายตรง สว่างพอ ไม่เบลอ และเลือกโหมด “ภาพถ่ายจากมือถือ”</td></tr>
+    <tr><td>เครื่องช้าระหว่างทำงาน</td><td>เลือกความเร็ว “ครึ่งเครื่อง” หรือรันตอนไม่ได้ใช้เครื่อง</td></tr>
+    <tr><td>มีไฟล์ results_123456.xlsx เพิ่มมา</td><td>ไฟล์ results.xlsx เดิมเปิดค้างใน Excel อยู่ตอนบันทึก โปรแกรมจึงบันทึกเป็นไฟล์ใหม่ให้</td></tr>
+    <tr><td>ช่องในโหมด “เฉพาะบางช่อง” ได้ข้อความขาดหรือเกิน</td><td>ปรับกรอบให้ใหญ่ขึ้น/เล็กลง แล้วกดทดสอบกับไฟล์ตัวอย่างหลายๆ ใบก่อนเริ่มจริง</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>8. ความปลอดภัยของข้อมูล</h2>
+  <p>โปรแกรมทำงาน <b>ในเครื่องนี้เท่านั้น</b> ไม่ส่งเอกสารหรือข้อความไปที่ใด ไม่ต้องใช้อินเทอร์เน็ต หน้าเว็บที่เห็นเป็นหน้าเว็บภายในเครื่อง (127.0.0.1) ที่คอมพิวเตอร์เครื่องอื่นเข้าไม่ได้</p>
+</section>
+</div>
+
+<!-- ====================================================== ENGLISH -->
+<div data-l="en">
+<section>
+  <h2>1. Set up (first time only)</h2>
+  <ol>
+    <li>Right-click <span class="file">ThaiOCR-x.x.x.zip</span> → <b>Extract All…</b></li>
+    <li>Choose a place such as <span class="file">C:\ThaiOCR</span> or the Desktop, then Extract</li>
+    <li>Open the <span class="file">ThaiOCR</span> folder. That's it: nothing else to install, no internet needed</li>
+  </ol>
+  <div class="warn">⚠ <b>Don't run it from inside the zip</b> — always extract first.<br>
+  If Windows shows “Windows protected your PC”, click <b>More info → Run anyway</b>
+  (or before extracting: right-click the zip → Properties → tick <b>Unblock</b> → OK).</div>
+</section>
+
+<section>
+  <h2>2. Start the program</h2>
+  <p>Double-click <span class="file">Start OCR.bat</span>. A <b>black window</b> appears and the program's page opens in your browser.</p>
+  <div class="note">💡 The black window is the program — <b>keep it open while you work</b>. Closing the web page is fine; jobs keep running. If the page doesn't open, type <b>http://127.0.0.1:8765</b> in your browser.</div>
+  <ul>
+    <li><b>Try one file</b> — drop a file in, see the text at once, copy it or download a .txt. Yellow boxes mark lines worth checking.</li>
+    <li><b>Convert many documents</b> — for hundreds to tens of thousands of pages (see 3).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. Convert many documents (3 steps)</h2>
+  <h3>Step 1 · Choose documents</h3>
+  <p>Click <b>Choose folder…</b> and pick the folder with your documents. The program counts files and pages. Keep “Include subfolders” ticked if documents are spread over several folders.</p>
+  <h3>Step 2 · How to read</h3>
+  <table>
+    <tr><th style="width:30%">Option</th><th>Use it when</th></tr>
+    <tr><td><b>Full page</b></td><td>You want all the text: letters, reports, contracts</td></tr>
+    <tr><td><b>Selected areas only</b></td><td>The documents are forms with the same layout and you only need some values (number, date, amount) → one Excel row per page</td></tr>
+    <tr><td><b>All / first / last / custom pages</b></td><td>Read only the pages you need. If the key data is always on page 1, “First page only” is much faster. Custom: type <b>1-3, 5</b></td></tr>
+    <tr><td><b>Scans/PDF</b> or <b>Phone photos</b></td><td>For photos of curled paper choose “Phone photos”: pages are flattened first (slower)</td></tr>
+  </table>
+  <p><b>Choosing the model:</b></p>
+  <div class="note">⬇ <b>The handwriting model is downloaded once</b> (about 1 GB): when you pick “Automatic” or “Handwriting”, a <b>Download the handwriting model</b> button appears with a progress bar.
+  An interrupted download continues where it stopped · After that it works offline.<br>
+  If the download is blocked, IT can either (1) copy the 2 model files into <span class="file">addons\handwriting\model</span>, or
+  (2) put them on a shared folder or internal web server and write that address into <span class="file">addons\handwriting\model_source.txt</span> — every PC then downloads from there.</div>
+  <table>
+    <tr><th style="width:30%">Model</th><th>Use it when</th></tr>
+    <tr><td><b>Printed (fast)</b></td><td>Normal printed documents · fastest, 100–250 pages/min</td></tr>
+    <tr><td><b>Automatic</b> (recommended if some pages are handwritten)</td><td>Reads with the printed model first; pages or fields below the threshold (set in step 3) are read again with the handwriting model · good for big jobs with some handwriting</td></tr>
+    <tr><td><b>Handwriting / photos</b></td><td>Every page is handwritten or a photographed receipt · <b>very slow</b> (about 15–40 s a page, depending on the PC), for a few hundred pages</td></tr>
+  </table>
+  <div class="note">💡 Excel has a “Model used” column for each page · The handwriting model's confidence is calculated differently (usually higher, even when wrong), so always spot-check handwritten pages ·
+  On “Try one file” you can switch the model at the top to compare both readings.</div>
+  <p><b>Drawing areas:</b></p>
+  <ol>
+    <li>Drag on the sample page around each value you want, then type a name (it becomes the Excel column header).</li>
+    <li>Make boxes <b>a little bigger than the text</b>, as documents shift slightly. Drag a box to move it; drag its bottom-right corner to resize.</li>
+    <li>Click <b>Test these areas</b>, and try a few different sample files.</li>
+    <li>Click <b>Save as template</b> to reuse it. Templates are in the <span class="file">templates</span> folder — copy them to colleagues.</li>
+  </ol>
+  <p><b>Several fields:</b> just keep dragging — every drag adds a new field (✕ removes one).</p>
+  <p><b>🔎 Fields found by keyword</b> — for when the value sits in a different place on each document (several suppliers, phone photos):</p>
+  <ol>
+    <li>Click <b>🔎 Add a field found by keyword</b>, name it, and type <b>the label printed before the value</b>, e.g. <b>เลขที่เอกสาร</b> or <b>Invoice No.</b></li>
+    <li>Several spellings? Separate them with commas: <b>เลขที่เอกสาร, เลขที่ใบแจ้งหนี้, Invoice No.</b></li>
+    <li>The program finds the label and takes the text <b>after it</b> (or the next line if nothing follows). Tick <b>First word only</b> for numbers/codes.</li>
+    <li>Test it: a dashed box shows where the value was found.</li>
+  </ol>
+  <div class="note">💡 Use specific labels (“Date:” or “Issue date”) rather than short common words, which may also appear in the body text ·
+  The program <b>reads text but doesn't understand meaning</b>, so a sentence like “get the payment details” won't work — give words that are printed on the document.</div>
+  <h3>Step 3 · Output & start</h3>
+  <p>Choose the outputs (Excel + .txt recommended), where to save and the speed, then click <b>▶ Start reading</b>. You'll see progress and time left.</p>
+  <h3>Flagging pages to check (step 3)</h3>
+  <p>Every line read gets a confidence score from 0–100%. Pages or fields below your <b>threshold</b> (default 85%) are flagged ⚠.</p>
+  <table>
+    <tr><th style="width:32%">Setting</th><th>Meaning</th></tr>
+    <tr><td><b>Confidence threshold</b></td><td>Higher = more flags (stricter). For financial documents where numbers matter, try 90–95%</td></tr>
+    <tr><td><b>Page average / every line</b></td><td>“Every line” flags a page if even one line is below the threshold</td></tr>
+    <tr><td><b>Add to the file name</b></td><td>Documents to check get names like <span class="file">invoice_01_ควรตรวจ.txt</span>; you can change the text</td></tr>
+    <tr><td><b>⚠ on page headers</b></td><td>Inside the .txt, flagged pages say why, e.g. “⚠ CHECK: 3 lines below threshold 85%”</td></tr>
+    <tr><td><b>Copy the originals</b></td><td>Original files that need checking are copied into <span class="file">ควรตรวจ (to check)</span> for reviewers</td></tr>
+  </table>
+  <p>In “selected areas” mode each field is checked on its own, and <b>only the failing cell</b> is highlighted orange in Excel, with a “Fields to check” column.</p>
+  <div class="note">💡 <b>Change the threshold later without re-reading:</b> set a new one and start the same job again (same folder, same reading settings). Excel, file names and the to-check folder are rebuilt in seconds.</div>
+</section>
+
+<section>
+  <h2>4. Shortcut: drag a folder</h2>
+  <p>Drag a folder onto <span class="file">OCR a folder (drag here).bat</span>. It reads everything with the standard settings (full page, all pages, Excel + .txt) and opens the results folder when done. Press <b>Ctrl+C</b> to stop.</p>
+</section>
+
+<section>
+  <h2>5. Where are the results?</h2>
+  <p>A new folder named <span class="file">your folder name_OCR</span> is created next to your documents folder:</p>
+  <table>
+    <tr><td><span class="file">results.xlsx</span></td><td><b>Summary</b> (every file; click a text-file link to open it) · <b>Text</b> or <b>Data</b> (one row per page) · <b>To check</b> (low confidence or no text found — yellow rows) · <b>Problems</b> (damaged or password-protected files)</td></tr>
+    <tr><td><span class="file">text\</span></td><td>One .txt per document, same folder structure as the originals</td></tr>
+    <tr><td><span class="file">_progress\</span></td><td>Progress records for resuming; delete when the job is finished</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. Tips for big jobs (e.g. 10,000 pages)</h2>
+  <ul>
+    <li><b>Time:</b> a normal office PC reads about 100–250 pages a minute → 10,000 pages take roughly <b>1–2 hours</b>. The program shows the time left.</li>
+    <li>On a laptop, <b>keep the charger plugged in</b>. The computer won't sleep during a job (the screen may turn off; that's fine).</li>
+    <li><b>Stop any time</b> without losing work. Start the same job with the same settings and it skips pages already read — even after a power cut.</li>
+    <li>Start before lunch or before going home. If you need the PC meanwhile, choose “Half the computer”.</li>
+    <li>Need only page 1 of each file? “First page only” is many times faster.</li>
+    <li>When done, open the <b>To check</b> sheet and review only those pages.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Common problems</h2>
+  <table>
+    <tr><th style="width:38%">Problem</th><th>Fix</th></tr>
+    <tr><td>Nothing happens / blue warning box</td><td>Make sure the zip is extracted · warning: More info → Run anyway</td></tr>
+    <tr><td>The page doesn't open</td><td>Type http://127.0.0.1:8765 in the browser (or 8766)</td></tr>
+    <tr><td>Some files “cannot be opened”</td><td>Password-protected or damaged PDF — open it elsewhere and save a copy without a password</td></tr>
+    <tr><td>Handwriting not read / many mistakes</td><td>Made for <b>printed</b> text, not handwriting · photos: straight, bright, sharp, and use “Phone photos”</td></tr>
+    <tr><td>PC is slow during a job</td><td>Choose “Half the computer”, or run it when you're away</td></tr>
+    <tr><td>An extra results_123456.xlsx appeared</td><td>results.xlsx was open in Excel while saving, so a new copy was written</td></tr>
+    <tr><td>Area values are cut off or include extra text</td><td>Resize the boxes and test on several sample files before the real run</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>8. Privacy</h2>
+  <p>Everything runs <b>on this computer only</b>. No documents or text are sent anywhere and no internet is needed. The page you see is served locally (127.0.0.1) and other computers cannot reach it.</p>
+</section>
+</div>
+
+</div>
+</body>
+</html>

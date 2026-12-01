@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thai OCR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5f8b'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='white' font-family='Tahoma'%3E%E0%B8%81%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand" onclick="go('home')" role="button" tabindex="0">
+    <div class="logo">ก</div>
+    <div>
+      <div class="title">Thai OCR</div>
+      <div class="sub" data-t="tagline"></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" id="langBtn" onclick="toggleLang()">EN</button>
+    <button class="ghost" onclick="quitApp()" data-t="quit"></button>
+  </div>
+</header>
+
+<main>
+<!-- ============================== HOME -->
+<section id="v-home" class="view">
+  <div id="jobBanner" class="banner hidden" onclick="go('progress')" role="button">
+    <span class="pulse"></span><span data-t="job_banner"></span>
+  </div>
+  <h1 data-t="home_q"></h1>
+  <div class="choices">
+    <button class="choice" onclick="go('one')">
+      <div class="choice-icon">📄</div>
+      <div class="choice-title" data-t="one_title"></div>
+      <div class="choice-desc" data-t="one_desc"></div>
+    </button>
+    <button class="choice primary" onclick="startBatch()">
+      <div class="choice-icon">🗂️</div>
+      <div class="choice-title" data-t="batch_title"></div>
+      <div class="choice-desc" data-t="batch_desc"></div>
+    </button>
+  </div>
+  <p class="foot" data-t="home_foot"></p>
+</section>
+
+<!-- ============================== ONE FILE -->
+<section id="v-one" class="view hidden">
+  <div class="crumbs"><a onclick="go('home')" data-t="back_home"></a></div>
+  <h1 data-t="one_title"></h1>
+  <label id="drop" class="drop">
+    <input type="file" id="oneFile" accept=".pdf,.png,.jpg,.jpeg,.jfif,.tif,.tiff,.bmp,.webp" hidden>
+    <div class="drop-icon">⬇️</div>
+    <div class="drop-main" data-t="drop_main"></div>
+    <div class="drop-sub" data-t="drop_sub"></div>
+  </label>
+  <label class="check inline"><input type="checkbox" id="onePhoto"> <span data-t="photo_check"></span></label>
+
+  <div class="hand-panel hidden" id="oneHandPanel"></div>
+  <div id="oneResult" class="hidden">
+    <div class="toolbar">
+      <div class="filename" id="oneName"></div>
+      <div class="pager">
+        <button class="small" id="onePrev" onclick="onePage(-1)">‹</button>
+        <span id="onePageLbl"></span>
+        <button class="small" id="oneNext" onclick="onePage(1)">›</button>
+      </div>
+      <label class="model-pick"><span data-t="one_model"></span>
+        <select id="oneModel" onchange="ONE.page = ONE.page; renderOnePage()">
+          <option value="print" data-t="one_m_print"></option>
+          <option value="hand" data-t="one_m_hand"></option>
+        </select></label>
+      <label class="check inline"><input type="checkbox" id="oneBoxes" checked onchange="drawOneBoxes()"> <span data-t="show_boxes"></span></label>
+    </div>
+    <div class="split">
+      <div class="pane">
+        <div class="stage" id="oneStage"><img id="oneImg" alt=""><div id="oneBoxLayer" class="layer"></div></div>
+        <div class="legend"><span class="sw ok"></span><span data-t="legend_ok"></span><span class="sw warn"></span><span data-t="legend_warn"></span>
+          <span id="legendTh"></span></div>
+      </div>
+      <div class="pane">
+        <div class="status" id="oneStatus"></div>
+        <textarea id="oneText" spellcheck="false"></textarea>
+        <div class="row gap">
+          <button onclick="copyOne()" data-t="copy"></button>
+          <button class="primary" onclick="downloadOne()" data-t="download_all"></button>
+        </div>
+        <p class="hint" data-t="one_hint"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== BATCH WIZARD -->
+<section id="v-batch" class="view hidden">
+  <div class="crumbs"><a onclick="go('home')" data-t="back_home"></a></div>
+  <h1 data-t="batch_title"></h1>
+  <ol class="steps">
+    <li data-step="1"><span>1</span><b data-t="s1"></b></li>
+    <li data-step="2"><span>2</span><b data-t="s2"></b></li>
+    <li data-step="3"><span>3</span><b data-t="s3"></b></li>
+  </ol>
+
+  <!-- step 1 -->
+  <div class="card step" id="step1">
+    <h2 data-t="s1_h"></h2>
+    <div class="row gap wrap">
+      <button class="primary big" onclick="pickFolder()">📁 <span data-t="pick_folder"></span></button>
+      <span class="or" data-t="or"></span>
+      <input id="folderIn" class="grow" data-tp="folder_ph" onkeydown="if(event.key==='Enter')scanFolder()">
+      <button onclick="scanFolder()" data-t="check"></button>
+    </div>
+    <label class="check"><input type="checkbox" id="subfolders" checked onchange="if(B.folder)scanFolder()"> <span data-t="subfolders"></span></label>
+    <div id="scanBox"></div>
+    <div class="nav"><span></span><button class="primary" id="next1" onclick="toStep(2)" disabled data-t="next"></button></div>
+  </div>
+
+  <!-- step 2 -->
+  <div class="card step hidden" id="step2">
+    <h2 data-t="s2_h1"></h2>
+    <div class="opts two">
+      <label class="opt"><input type="radio" name="mode" value="full" checked onchange="setMode()">
+        <div><b data-t="mode_full"></b><small data-t="mode_full_d"></small></div></label>
+      <label class="opt"><input type="radio" name="mode" value="areas" onchange="setMode()">
+        <div><b data-t="mode_areas"></b><small data-t="mode_areas_d"></small></div></label>
+    </div>
+
+    <div id="areaEditor" class="hidden">
+      <div class="note" data-t="areas_help"></div>
+      <div class="row gap wrap sample-bar">
+        <label><span data-t="sample_file"></span>
+          <select id="sampleSel" onchange="setSample(this.value, 0)"></select></label>
+        <div class="pager">
+          <button class="small" onclick="samplePage(-1)">‹</button>
+          <span id="samplePageLbl"></span>
+          <button class="small" onclick="samplePage(1)">›</button>
+        </div>
+        <span class="grow"></span>
+        <select id="tplSel" onchange="useTemplate(this.value)"><option value="" data-t="tpl_use"></option></select>
+      </div>
+      <div class="split areas">
+        <div class="pane">
+          <div class="stage draw" id="areaStage"><img id="areaImg" alt="" draggable="false"><div id="areaLayer" class="layer"></div></div>
+        </div>
+        <div class="pane">
+          <div id="areaList"></div>
+          <p class="hint" id="areaEmpty" data-t="areas_empty"></p>
+          <button class="add-key" onclick="addLabelField()">🔎 <span data-t="add_label"></span></button>
+          <div class="row gap wrap">
+            <button class="primary" onclick="testAreas()" data-t="test_areas"></button>
+            <button onclick="saveTemplate()" data-t="tpl_save"></button>
+            <button class="ghost danger" onclick="clearAreas()" data-t="clear"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-t="m_h"></h2>
+    <div class="opts three" id="modelOpts">
+      <label class="opt"><input type="radio" name="model" value="print" checked onchange="setModel()"><div><b data-t="m_print"></b><small data-t="m_print_d"></small></div></label>
+      <label class="opt"><input type="radio" name="model" value="auto" onchange="setModel()"><div><b data-t="m_auto"></b><small data-t="m_auto_d"></small></div></label>
+      <label class="opt"><input type="radio" name="model" value="hand" onchange="setModel()"><div><b data-t="m_hand"></b><small data-t="m_hand_d"></small></div></label>
+    </div>
+    <div class="note warn hidden" id="handMissing" data-t="m_missing"></div>
+    <div class="hand-panel hidden" id="handPanel"></div>
+
+    <h2 data-t="s2_h2"></h2>
+    <div class="opts four">
+      <label class="opt"><input type="radio" name="pages" value="all" checked onchange="setPages()"><div><b data-t="pg_all"></b></div></label>
+      <label class="opt"><input type="radio" name="pages" value="first" onchange="setPages()"><div><b data-t="pg_first"></b></div></label>
+      <label class="opt"><input type="radio" name="pages" value="last" onchange="setPages()"><div><b data-t="pg_last"></b></div></label>
+      <label class="opt"><input type="radio" name="pages" value="custom" onchange="setPages()"><div><b data-t="pg_custom"></b>
+        <input id="pagesCustom" data-tp="pg_custom_ph" oninput="setPages()" onclick="document.querySelector('[name=pages][value=custom]').checked=true"></div></label>
+    </div>
+
+    <h2 data-t="s2_h3"></h2>
+    <div class="opts two">
+      <label class="opt"><input type="radio" name="kind" value="scan" checked onchange="B.photo=false"><div><b data-t="kind_scan"></b><small data-t="kind_scan_d"></small></div></label>
+      <label class="opt"><input type="radio" name="kind" value="photo" onchange="B.photo=true"><div><b data-t="kind_photo"></b><small data-t="kind_photo_d"></small></div></label>
+    </div>
+    <div class="nav"><button onclick="toStep(1)" data-t="back"></button><button class="primary" onclick="toStep(3)" data-t="next"></button></div>
+  </div>
+
+  <!-- step 3 -->
+  <div class="card step hidden" id="step3">
+    <h2 data-t="s3_h1"></h2>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="o_xlsx" checked> <span data-t="o_xlsx"></span></label>
+      <label class="check" id="o_txt_row"><input type="checkbox" id="o_txt" checked> <span data-t="o_txt"></span></label>
+      <label class="check"><input type="checkbox" id="o_csv"> <span data-t="o_csv"></span></label>
+      <label class="check"><input type="checkbox" id="o_json"> <span data-t="o_json"></span></label>
+    </div>
+    <h2 data-t="fl_h"></h2>
+    <div class="flagbox">
+      <div class="row gap wrap th-row">
+        <span data-t="fl_th"></span>
+        <input type="range" id="flTh" min="50" max="99" step="1" value="85" oninput="flagUI()">
+        <b id="flThVal" class="th-val">85%</b>
+      </div>
+      <p class="hint" id="flExplain"></p>
+      <div class="opts two" id="flBasisRow">
+        <label class="opt"><input type="radio" name="flBasis" value="page" checked onchange="flagUI()"><div><b data-t="fl_page"></b><small data-t="fl_page_d"></small></div></label>
+        <label class="opt"><input type="radio" name="flBasis" value="line" onchange="flagUI()"><div><b data-t="fl_line"></b><small data-t="fl_line_d"></small></div></label>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" checked disabled> <span data-t="fl_excel"></span></label>
+        <div class="check" id="flRenameRow"><input type="checkbox" id="flRename" checked onchange="flagUI()">
+          <label for="flRename" data-t="fl_rename"></label>
+          <input id="flSuffix" class="suffix" maxlength="30" oninput="flagUI()"></div>
+        <div class="example" id="flExample"></div>
+        <label class="check" id="flMarkRow"><input type="checkbox" id="flMark" checked onchange="flagUI()"> <span data-t="fl_mark"></span></label>
+        <label class="check"><input type="checkbox" id="flCopy" onchange="flagUI()"> <span data-t="fl_copy"></span></label>
+        <label class="check"><input type="checkbox" id="flEmpty" checked onchange="flagUI()"> <span data-t="fl_empty"></span></label>
+      </div>
+      <p class="hint" data-t="fl_tip"></p>
+    </div>
+
+    <h2 data-t="s3_h2"></h2>
+    <div class="row gap wrap">
+      <input id="outdirIn" class="grow">
+      <button onclick="pickOutdir()" data-t="change"></button>
+    </div>
+    <h2 data-t="s3_h3"></h2>
+    <div class="opts two">
+      <label class="opt"><input type="radio" name="speed" value="fast" checked onchange="estimate()"><div><b data-t="sp_fast"></b><small data-t="sp_fast_d"></small></div></label>
+      <label class="opt"><input type="radio" name="speed" value="half" onchange="estimate()"><div><b data-t="sp_half"></b><small data-t="sp_half_d"></small></div></label>
+    </div>
+    <div class="summary" id="summaryBox"></div>
+    <ul class="tips">
+      <li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li>
+    </ul>
+    <div class="nav"><button onclick="toStep(2)" data-t="back"></button>
+      <button class="primary big go" onclick="startJob()">▶ <span data-t="start"></span></button></div>
+  </div>
+</section>
+
+<!-- ============================== PROGRESS -->
+<section id="v-progress" class="view hidden">
+  <div class="card prog">
+    <div class="prog-state" id="pState"></div>
+    <div class="bar"><div id="pBar"></div></div>
+    <div class="prog-nums">
+      <div><b id="pPages"></b><small data-t="pages_lbl"></small></div>
+      <div><b id="pEta"></b><small data-t="eta_lbl"></small></div>
+      <div><b id="pRate"></b><small data-t="rate_lbl"></small></div>
+    </div>
+    <div class="prog-cur" id="pCur"></div>
+    <div class="note hidden" id="pResumed"></div>
+    <div class="note warn hidden" id="pErrors"></div>
+    <div class="row gap center" id="pRunBtns">
+      <button id="pPause" onclick="jobCtl('pause')" data-t="pause"></button>
+      <button class="danger" onclick="stopJob()" data-t="stop"></button>
+    </div>
+    <div class="row gap center hidden" id="pDoneBtns">
+      <button class="primary big" id="pOpenXlsx" onclick="openPath(JOB.excel)">📊 <span data-t="open_xlsx"></span></button>
+      <button class="big" onclick="openPath(JOB.outdir)">📂 <span data-t="open_folder"></span></button>
+      <button class="big hidden" id="pOpenCheck" onclick="openPath(JOB.check_dir)">⚠ <span data-t="open_check"></span></button>
+      <button class="ghost" onclick="newJob()" data-t="new_job"></button>
+    </div>
+    <p class="hint center" id="pKeep" data-t="keep_open"></p>
+  </div>
+</section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
