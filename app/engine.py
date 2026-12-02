@@ -20,7 +20,7 @@ if str(MODEL_DIR) not in sys.path:
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".jfif"}
 PDF_EXT = {".pdf"}
 SUPPORTED = IMAGE_EXT | PDF_EXT
