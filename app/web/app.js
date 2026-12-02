@@ -128,7 +128,8 @@ const T = {
     tpl_saved: "บันทึกแม่แบบแล้ว — ส่งต่อให้เพื่อนร่วมงานได้ที่โฟลเดอร์ templates",
     clear_q: "ลบกรอบทั้งหมด?",
     s2_h2: "อ่านหน้าไหน?",
-    pg_all: "ทุกหน้า", pg_first: "เฉพาะหน้าแรก", pg_last: "เฉพาะหน้าสุดท้าย", pg_custom: "กำหนดเอง",
+    pg_all: "ทุกหน้า", pg_first: "เฉพาะหน้าแรก", pg_last: "เฉพาะหน้าสุดท้าย", pg_custom: "กำหนดเอง (หน้าของแต่ละไฟล์)",
+    pg_will: "→ จะอ่าน {p} หน้า จาก {d} ไฟล์ (เลขหน้านับแยกในแต่ละไฟล์)",
     pg_custom_ph: "เช่น 1-3, 5",
     s2_h3: "เอกสารเป็นแบบไหน?",
     kind_scan: "ไฟล์สแกน หรือ PDF (แนะนำ)",
@@ -308,7 +309,8 @@ const T = {
     tpl_saved: "Template saved — share it with colleagues from the templates folder",
     clear_q: "Remove all boxes?",
     s2_h2: "Which pages?",
-    pg_all: "All pages", pg_first: "First page only", pg_last: "Last page only", pg_custom: "Custom",
+    pg_all: "All pages", pg_first: "First page only", pg_last: "Last page only", pg_custom: "Custom (pages of each file)",
+    pg_will: "→ will read {p} pages from {d} files (page numbers count within each file)",
     pg_custom_ph: "e.g. 1-3, 5",
     s2_h3: "What kind of documents?",
     kind_scan: "Scans or PDFs (recommended)",
@@ -543,6 +545,7 @@ function startBatch() {
 function toStep(n) {
   if (n === 2 && !(B.scan && B.scan.n_docs)) return;
   if (n === 3) {
+    setPages();   // read the choice from the screen, in case the browser restored the form after a refresh
     if (B.model !== "print" && !HAND) return toast(t("dl_needed"), true);
     if (B.mode === "areas" && !B.areas.length) return toast(t("e_no_areas"), true);
     if (B.mode === "areas" && B.areas.some(a => isLabel(a) && !(a.keys || "").trim())) return toast(t("e_no_keys"), true);
@@ -680,12 +683,23 @@ function setMode() {
   $("#areaEditor").classList.toggle("hidden", B.mode !== "areas");
   if (B.mode === "areas") { loadSample(); loadTemplates(); }
 }
+let pagesTimer;
 function setPages() {
   const v = document.querySelector("[name=pages]:checked").value;
   if (v === "custom") {
     const s = $("#pagesCustom").value.trim();
-    B.pages = /^[\d\s,\-]+$/.test(s) && /\d/.test(s) ? s : "";
+    B.pages = /^(?:[\d\s,\-–—]|ถึง|to)+$/i.test(s) && /\d/.test(s) ? s : "";
   } else B.pages = v;
+  clearTimeout(pagesTimer);   // show what the choice selects, so a wrong range is obvious before starting
+  pagesTimer = setTimeout(async () => {
+    const hint = $("#pagesHint");
+    if (!B.scan || v === "all") return (hint.textContent = "");
+    if (B.pages === "") return (hint.textContent = t("e_bad_pages"));
+    try {
+      const r = await api("/api/estimate", { pages: B.pages, photo: B.photo, speed: speed(), model: B.model });
+      hint.textContent = t("pg_will", { p: num(r.pages), d: num(B.scan.n_docs) });
+    } catch (e) { hint.textContent = errText(e); }
+  }, 250);
 }
 
 // ---- sample page + area drawing

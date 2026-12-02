@@ -74,7 +74,8 @@ def count_pages(path: Path) -> int:
 
 
 def parse_pages(spec: str, n: int) -> list[int]:
-    """'all' | 'first' | 'last' | '1-3, 5, 8-' (1-based) -> sorted 0-based indices that exist."""
+    """'all' | 'first' | 'last' | '1-3, 5, 8-' (1-based, for each file) -> sorted 0-based indices that exist.
+    '1 - 10', '1–10' (en dash), '1 ถึง 10' and '10-1' all mean pages 1 to 10."""
     spec = (spec or "all").strip().lower()
     if n <= 0:
         return []
@@ -85,13 +86,16 @@ def parse_pages(spec: str, n: int) -> list[int]:
     if spec == "last":
         return [n - 1]
     out: set[int] = set()
+    # join the dash to its numbers first: split at spaces, "1 - 10" became "1", "-", "10" and "-" meant every page
+    spec = re.sub(r"\s*(?:-|–|—|ถึง|to)\s*", "-", spec)
     for part in re.split(r"[,\s]+", spec):
         if not part:
             continue
-        m = re.fullmatch(r"(\d*)\s*-\s*(\d*)", part)
-        if m:
+        m = re.fullmatch(r"(\d*)-(\d*)", part)
+        if m and (m.group(1) or m.group(2)):
             a = int(m.group(1)) if m.group(1) else 1
             b = int(m.group(2)) if m.group(2) else n
+            a, b = min(a, b), max(a, b)
             out.update(range(max(1, a), min(n, b) + 1))
         elif part.isdigit():
             if 1 <= int(part) <= n:

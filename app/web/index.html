@@ -170,8 +170,9 @@
       <label class="opt"><input type="radio" name="pages" value="first" onchange="setPages()"><div><b data-t="pg_first"></b></div></label>
       <label class="opt"><input type="radio" name="pages" value="last" onchange="setPages()"><div><b data-t="pg_last"></b></div></label>
       <label class="opt"><input type="radio" name="pages" value="custom" onchange="setPages()"><div><b data-t="pg_custom"></b>
-        <input id="pagesCustom" data-tp="pg_custom_ph" oninput="setPages()" onclick="document.querySelector('[name=pages][value=custom]').checked=true"></div></label>
+        <input id="pagesCustom" data-tp="pg_custom_ph" oninput="setPages()" onclick="document.querySelector('[name=pages][value=custom]').checked=true; setPages()"></div></label>
     </div>
+    <p class="hint" id="pagesHint"></p>
 
     <h2 data-t="s2_h3"></h2>
     <div class="opts two">
