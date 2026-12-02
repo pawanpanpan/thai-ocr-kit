@@ -1,7 +1,7 @@
 """Split the built package into email-sized zip parts (each a normal zip of at most CAP bytes).
 
 Core parts:        ThaiOCR-<v>-partNN.zip              (required; part 1 = Python + app + Install.bat + manifest)
-Handwriting parts: ThaiOCR-<v>-handwriting-partNN.zip  (optional: llama-server for the handwriting model)
+Handwriting parts: ThaiOCR-<v>-handwriting-partNN.zip  (optional: llama.cpp server DLLs for the handwriting model)
 Files that compress to more than a part (OpenCV's cv2.pyd, the phone-photo model) are cut into byte chunks that
 the installer rejoins and checks (SHA256). Called by `build.py --email`; can also run on its own:
     py -3.12 make_email_parts.py <package folder> [<addon folder>] <out folder> <version>

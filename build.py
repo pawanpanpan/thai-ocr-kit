@@ -2,8 +2,8 @@
 
 Run on a Windows PC with internet and Python 3.12 installed:
     py -3.12 build.py
-Produces dist/ThaiOCR-<version>.zip (~170 MB): the printed-text model, plus llama-server for the handwriting
-model, which the app downloads (~1 GB) the first time someone chooses it. `--full` also builds
+Produces dist/ThaiOCR-<version>.zip (~170 MB): the printed-text model, plus the llama.cpp server DLLs for the
+handwriting model, which the app downloads (~1 GB) the first time someone chooses it. `--full` also builds
 ThaiOCR-<version>-full.zip with the model inside, for PCs that cannot download it.
 Unzip anywhere and double-click "Start OCR.bat".
 """
@@ -48,9 +48,16 @@ def main():
     ap.add_argument("--no-zip", action="store_true")
     ap.add_argument("--email", action="store_true", help="also split the package into <=18 MB parts in dist/email")
     ap.add_argument("--full", action="store_true", help="also build ThaiOCR-<v>-full.zip with the 1 GB model inside")
+    # Cross-building from Linux/macOS: the wheels are fetched for win_amd64 anyway; only tkinter and the
+    # smoke test need Windows. Point --win-python at an extracted Windows Python 3.12 install (it needs DLLs/,
+    # Lib/tkinter and tcl/); the smoke test then runs under Wine if it is installed, and is skipped otherwise.
+    ap.add_argument("--win-python", help="Windows Python 3.12 install to copy tkinter from (default: this Python)")
+    ap.add_argument("--embed-zip", help="local python-<v>-embed-amd64.zip, instead of downloading it")
     a = ap.parse_args()
-    if sys.version_info[:2] != (3, 12) or os.name != "nt":
+    if os.name == "nt" and not a.win_python and sys.version_info[:2] != (3, 12):
         sys.exit("Run this with Windows Python 3.12 (py -3.12 build.py)")
+    if os.name != "nt" and not a.win_python:
+        sys.exit("Not on Windows: pass --win-python <extracted Windows Python 3.12 folder> (see --help)")
 
     version = _read_version()
     work = Path(a.work)
@@ -61,7 +68,7 @@ def main():
     work.mkdir(exist_ok=True)
 
     # 1. embeddable Python
-    pyzip = work / Path(PY_URL).name
+    pyzip = Path(a.embed_zip) if a.embed_zip else work / Path(PY_URL).name
     fetch(PY_URL, pyzip)
     py = stage / "python"
     with zipfile.ZipFile(pyzip) as z:
@@ -95,7 +102,7 @@ def main():
         shutil.rmtree(d, ignore_errors=True)
 
     # 4. tkinter (for the "choose folder" dialog) from this Python install
-    base = Path(sys.base_prefix)
+    base = Path(a.win_python) if a.win_python else Path(sys.base_prefix)
     for f in ("_tkinter.pyd", "tcl86t.dll", "tk86t.dll", "zlib1.dll"):
         if (base / "DLLs" / f).exists():
             shutil.copy2(base / "DLLs" / f, py / f)
@@ -124,15 +131,19 @@ def main():
             shutil.copy2(HERE / "docs" / f, stage / f)
 
     # 6. smoke test inside the package
-    log("smoke test")
-    r = subprocess.run([str(py / "python.exe"), "-c",
-                        "import engine, jobs, tables, server, typhoon, flags, cv2, openvino, onnxruntime, pypdfium2, openpyxl, tkinter;"
-                        "r = engine.Reader(); import numpy as np;"
-                        "print('ok', r.ocr.backend, engine.worker_count())"],
-                       capture_output=True, text=True, cwd=str(stage))
-    print(r.stdout, r.stderr)
-    if r.returncode or "ok" not in r.stdout:
-        sys.exit("smoke test failed")
+    runner = [] if os.name == "nt" else [w for w in (shutil.which("wine64") or shutil.which("wine"),) if w]
+    if os.name != "nt" and not runner:
+        log("WARNING: smoke test skipped (not on Windows and Wine is not installed); test the package on a Windows PC")
+    else:
+        log("smoke test" + (" (under Wine)" if runner else ""))
+        r = subprocess.run(runner + [str(py / "python.exe"), "-c",
+                            "import engine, jobs, tables, server, typhoon, flags, llama_host, cv2, openvino, onnxruntime, pypdfium2, openpyxl, tkinter;"
+                            "r = engine.Reader(); import numpy as np;"
+                            "print('ok', r.ocr.backend, engine.worker_count(), 'hand:', typhoon.binaries_present())"],
+                           capture_output=True, text=True, cwd=str(stage))
+        print(r.stdout, r.stderr[-3000:] if runner else r.stderr)
+        if r.returncode or "ok" not in r.stdout:
+            sys.exit("smoke test failed")
 
     size = sum(f.stat().st_size for f in stage.rglob("*") if f.is_file()) / 2**20
     log(f"package folder: {stage} ({size:.0f} MB)")
@@ -150,15 +161,19 @@ def main():
         write_zip(stage, dist / f"ThaiOCR-{version}-full.zip", extra=build_handwriting_addon(work, with_model=True))
 
 
-# Handwriting add-on: llama.cpp's llama-server (CPU build) + Typhoon OCR V2 0.8B GGUF (Q8_0, as the model card advises)
+# Handwriting add-on: llama.cpp's server as DLLs (CPU build; app/llama_host.py runs it inside python.exe) + Typhoon OCR V2 0.8B GGUF (Q8_0, as the model card advises)
 LLAMA_BUILD = "b12887"
 LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_BUILD}/llama-{LLAMA_BUILD}-bin-win-cpu-x64.zip"
+# No llama-server.exe: llama_host.py loads llama-server-impl.dll (endpoint rules may block unknown .exe files).
+# Left out too: the other tools' DLLs and ggml-rpc.dll (network backend), which the server never needs.
+LLAMA_KEEP = {"llama-server-impl.dll", "llama-common.dll", "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
+              "libomp.dll"}
 TYPHOON_REPO = "typhoon-ai/typhoon-ocr2-0.8b-GGUF"
 TYPHOON_FILES = ["typhoon-ocr2-0.8b-Q8_0.gguf", "mmproj-typhoon-ocr2-0.8b-f16.gguf"]
 
 
 def build_handwriting_addon(work: Path, with_model: bool) -> Path:
-    """addons/handwriting/{llama/llama-server.exe + DLLs, model/, README.txt, model_source.txt}. Without the model,
+    """addons/handwriting/{llama/<llama.cpp server DLLs>, model/, README.txt, model_source.txt}. Without the model,
     the app downloads it (pinned revision, SHA256-checked) the first time someone picks the handwriting model."""
     root = work / ("addon_full" if with_model else "addon")
     dest = root / "addons" / "handwriting"
@@ -171,7 +186,7 @@ def build_handwriting_addon(work: Path, with_model: bool) -> Path:
     with zipfile.ZipFile(lz) as z:
         for n in z.namelist():
             base = Path(n).name
-            if base == "llama-server.exe" or base.endswith(".dll") or base.startswith("LICENSE"):
+            if base in LLAMA_KEEP or base.startswith(("ggml-cpu-", "LICENSE")):
                 (dest / "llama" / base).write_bytes(z.read(n))
     if with_model:
         sys.path.insert(0, str(HERE / "app"))
@@ -198,8 +213,8 @@ def build_handwriting_addon(work: Path, with_model: bool) -> Path:
         "Handwriting model add-on / ส่วนเสริมโมเดลลายมือ\r\n\r\n"
         f"Typhoon OCR V2 0.8B ({TYPHOON_REPO}, Q8_0) - Apache-2.0; use is subject to the OpenTyphoon Terms and\r\n"
         "Conditions https://opentyphoon.ai/tac and Privacy Notice https://opentyphoon.ai/privacy\r\n"
-        f"llama.cpp {LLAMA_BUILD} (llama-server, CPU build) - MIT License, https://github.com/ggml-org/llama.cpp\r\n\r\n"
-        "The server runs only on this computer (127.0.0.1) while the handwriting model is in use.\r\n"
+        f"llama.cpp {LLAMA_BUILD} (server DLLs, CPU build; run inside python.exe, no .exe) - MIT License, https://github.com/ggml-org/llama.cpp\r\n\r\n"
+        "The server runs only on this computer (127.0.0.1), inside the program's python.exe, while the handwriting model is in use.\r\n"
         "เซิร์ฟเวอร์ทำงานในเครื่องนี้เท่านั้น (127.0.0.1) และเปิดเฉพาะตอนใช้โมเดลลายมือ\r\n", encoding="utf-8-sig")
     size = sum(f.stat().st_size for f in dest.rglob("*") if f.is_file()) / 2**20
     log(f"handwriting add-on: {dest} ({size:.0f} MB)")

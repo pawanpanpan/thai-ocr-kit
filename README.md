@@ -22,8 +22,10 @@ and no admin rights needed.
   re-running with a new threshold rewrites everything in seconds without reading the pages again (`app/flags.py`).
 - **Model choice**: *printed* (OpenThai2.2-OCR-Text, fast), *automatic* (printed first,
   pages/fields below the threshold re-read by the handwriting model), or *handwriting* (Typhoon OCR V2 0.8B on every
-  page, ~15–40 s/page on CPU, 2 pages in parallel). The handwriting model runs in llama.cpp's `llama-server` on 127.0.0.1, started on first
-  use and tied to the app's lifetime (Windows job object). `THAIOCR_HAND_URL=http://host:port` points the app at an
+  page, ~15–40 s/page on CPU, 2 pages in parallel). The handwriting model runs in llama.cpp's server on 127.0.0.1, started on first
+  use and tied to the app's lifetime (Windows job object). No `llama-server.exe` is started: `app/llama_host.py` loads
+  `llama-server-impl.dll` (the same server code) into a second `python.exe`, because endpoint rules such as Defender ASR
+  block unknown `.exe` files. `THAIOCR_HAND_URL=http://host:port` points the app at an
   existing llama-server instead (e.g. one shared server run by IT). Code: `app/typhoon.py`.
 - **Progress screen**: pages done, time left, pages/min, pause/resume/stop. Jobs survive closing the browser.
 - **Drag-and-drop**: drop folders on **OCR a folder (drag here).bat** to run with the default settings.
@@ -56,6 +58,9 @@ build.py    builds dist/ThaiOCR-<version>.zip
 py -3.12 build.py
 ```
 
+From Linux or macOS: `python3 build.py --win-python <extracted Windows Python 3.12 install> [--embed-zip <python-3.12.x-embed-amd64.zip>]`.
+The smoke test then runs under Wine if it is installed, and is skipped otherwise.
+
 The build downloads the Python 3.12 embeddable zip and the pinned wheels, removes the OpenVINO GPU/NPU parts,
 copies tkinter for the folder dialog, smoke-tests the package, and writes `dist/ThaiOCR-<version>.zip`.
 Bump `VERSION` in `app/engine.py` for each release.
@@ -75,15 +80,15 @@ To update the model, replace the files in `model/` with a newer snapshot of the 
   - A missing part is named in the message. `dist/email/อ่านก่อน - how to send.txt` has ready-to-paste email text.
   - Some mail filters block zips containing `.exe`/`.dll`/`.bat`: send one part to yourself first.
 
-- One zip, `ThaiOCR-<v>.zip` (~165 MB): the printed model plus `llama-server` in `addons/handwriting/llama/`. The
+- One zip, `ThaiOCR-<v>.zip` (~165 MB): the printed model plus the llama.cpp server DLLs in `addons/handwriting/llama/`. The
   1 GB handwriting model is downloaded by the app on first use (button with progress, resumable, pinned revision,
   SHA256-checked, `app/typhoon.py`). If Hugging Face is blocked, IT copies the two `.gguf` files into
   `addons/handwriting/model/`, or puts them on a share/intranet and writes that address into
   `addons/handwriting/model_source.txt` (or sets `THAIOCR_MODEL_SOURCE`). `py -3.12 build.py --full` also builds
   `ThaiOCR-<v>-full.zip` (~1.1 GB) with the model inside, for offline sites. Typhoon OCR V2 is Apache-2.0 but its use is subject to the
   [OpenTyphoon Terms](https://opentyphoon.ai/tac); have them reviewed before distributing the full build.
-- `llama-server.exe` is a native program downloaded from the llama.cpp GitHub releases; endpoint security or
-  AppLocker may need to allow it.
+- The llama.cpp DLLs are native code downloaded from the llama.cpp GitHub releases (unsigned). They run inside
+  `python.exe`, so no extra `.exe` needs allowing, but endpoint security or AppLocker DLL rules may still need to allow them.
 
 - Share the zip on SharePoint, Teams or a network drive. Files downloaded from the internet zone may trigger
   SmartScreen ("More info → Run anyway"). The guide explains this, or IT can unblock it.

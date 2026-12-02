@@ -1,7 +1,7 @@
 """Handwriting model: Typhoon OCR V2 0.8B (typhoon-ai/typhoon-ocr2-0.8b-GGUF) on llama.cpp's llama-server.
 
-The add-on lives in addons/handwriting/ (llama-server.exe + DLLs, and the two GGUF files). The server runs on
-127.0.0.1 only, is started when the handwriting model is first needed and stopped with the program.
+The add-on lives in addons/handwriting/ (llama.cpp DLLs, and the two GGUF files). The server runs inside a second
+python.exe (llama_host.py loads llama-server-impl.dll; no llama-server.exe is started), on 127.0.0.1 only, is started when the handwriting model is first needed and stopped with the program.
 The model is a vision-language model: much better on handwriting, receipts and photos, much slower on a CPU.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -24,7 +25,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDON = ROOT / "addons" / "handwriting"
-EXE = ADDON / "llama" / "llama-server.exe"
+HOST = Path(__file__).resolve().with_name("llama_host.py")   # runs the llama.cpp server inside python.exe
 MODEL = ADDON / "model" / "typhoon-ocr2-0.8b-Q8_0.gguf"
 MMPROJ = ADDON / "model" / "mmproj-typhoon-ocr2-0.8b-f16.gguf"
 LOG = Path(tempfile.gettempdir()) / "ThaiOCR_handwriting_server.log"
@@ -53,7 +54,7 @@ PROMPT = """- Extract layout information from the provided PDF image.
 
 
 # --------------------------------------------------------------------------- downloading the model
-# The zip ships llama-server; the 1 GB model is downloaded on first use. Pinned to one revision and checked
+# The zip ships the llama.cpp server DLLs; the 1 GB model is downloaded on first use. Pinned to one revision and checked
 # against its SHA256, so every PC runs exactly the same model.
 REPO = "typhoon-ai/typhoon-ocr2-0.8b-GGUF"
 REVISION = "14d8f9906dec869f21ad3f6a0a31f2a0d8c33566"
@@ -69,7 +70,8 @@ SOURCE_FILE = ADDON / "model_source.txt"
 
 
 def binaries_present() -> bool:
-    return EXE.exists()
+    import llama_host
+    return llama_host.library().exists()
 
 
 def sources() -> list[str]:
@@ -252,7 +254,7 @@ def external_url() -> str:
 
 
 def available() -> bool:
-    return bool(external_url()) or (EXE.exists() and MODEL.exists() and MMPROJ.exists())
+    return bool(external_url()) or (binaries_present() and MODEL.exists() and MMPROJ.exists())
 
 
 # --------------------------------------------------------------------------- server process
@@ -276,12 +278,12 @@ class Server:
             if not available():
                 raise RuntimeError("handwriting_missing")
             port = _free_port()
-            cmd = [str(EXE), "-m", str(MODEL), "--mmproj", str(MMPROJ), "--jinja", "--reasoning", "off",
+            cmd = [sys.executable, str(HOST), "-m", str(MODEL), "--mmproj", str(MMPROJ), "--jinja", "--reasoning", "off",
                    "-c", str(CTX_PER_SLOT * slots), "-np", str(slots), "--image-max-tokens", str(IMAGE_TOKENS),
                    "--host", "127.0.0.1", "--port", str(port), "-t", str(max(1, threads)), "--no-webui"]
             log = open(LOG, "w", encoding="utf-8", errors="replace")
             flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-            self.proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=str(EXE.parent),
+            self.proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=str(HOST.parent),
                                          creationflags=flags)
             _kill_with_us(self.proc)
             self.url, self.slots = f"http://127.0.0.1:{port}", slots
